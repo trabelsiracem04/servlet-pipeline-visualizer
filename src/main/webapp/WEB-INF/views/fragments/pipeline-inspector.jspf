@@ -1,0 +1,90 @@
+<%@ page pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<section class="card inspector-panel" id="pipeline-inspector">
+    <div class="inspector-header">
+        <h2>Inspecteur d'état du Pipeline (6 étapes)</h2>
+        <div class="stepper-controls">
+            <span id="step-indicator" class="muted">Étape 1 / 6</span>
+            <button type="button" id="btn-prev">← Précédent</button>
+            <button type="button" id="btn-next">Suivant →</button>
+            <button type="button" id="btn-replay">Rejouer</button>
+        </div>
+    </div>
+
+    <c:if test="${not empty requestScope.pipelineTrace}">
+        <div class="runtime-metrics">
+            <span><strong>Scénario :</strong> ${requestScope.pipelineTrace.scenarioLabel}</span>
+            <span><strong>Navigation :</strong> <code>${requestScope.pipelineTrace.navigationMode}</code></span>
+            <span><strong>Instance Servlet (Singleton) :</strong> <code>${requestScope.pipelineTrace.servletIdentityHash}</code></span>
+            <span><strong>Thread Tomcat :</strong> <code>${requestScope.pipelineTrace.threadName}</code></span>
+            <span><strong>SQL :</strong> <code>${requestScope.pipelineTrace.sqlOperation}</code></span>
+            <span><strong>Durée :</strong> ${requestScope.pipelineTrace.durationMs} ms</span>
+        </div>
+
+        <c:if test="${not empty requestScope.pipelineTrace.previousHop}">
+            <div class="hop-comparison">
+                <h3>Saut #1 capturé avant la redirection 302 (<code>${requestScope.pipelineTrace.previousHop.httpMethod}</code> ${requestScope.pipelineTrace.previousHop.requestUri})</h3>
+                <p class="muted">
+                    Durée saut #1 : ${requestScope.pipelineTrace.previousHop.durationMs} ms •
+                    SQL : <code>${requestScope.pipelineTrace.previousHop.sqlOperation}</code> •
+                    Attributs Request présents avant 302 (détruits au saut #2) :
+                    <strong>${requestScope.pipelineTrace.previousHop.requestAttributes}</strong>
+                </p>
+            </div>
+        </c:if>
+
+        <ol class="pipeline-steps">
+            <c:forEach var="step" items="${requestScope.pipelineTrace.steps}">
+                <li class="pipeline-step" data-step="${step.stepNumber}">
+                    <div class="step-title">
+                        <strong>${step.stepNumber}. ${step.stageName}</strong> — ${step.componentName}
+                        <span class="muted">${step.timestamp}</span>
+                    </div>
+                    <p>${step.summary}</p>
+                    <c:if test="${not empty step.details}">
+                        <ul class="step-details">
+                            <c:forEach var="detail" items="${step.details}">
+                                <li><code>${detail.key}</code> : ${detail.value}</li>
+                            </c:forEach>
+                        </ul>
+                    </c:if>
+                </li>
+            </c:forEach>
+        </ol>
+
+        <div class="scopes-comparison">
+            <div class="scope-box">
+                <h3>Paramètres bruts (lecture seule)</h3>
+                <ul>
+                    <c:forEach var="entry" items="${requestScope.pipelineTrace.rawParameters}">
+                        <li><code>${entry.key}</code> = ${entry.value}</li>
+                    </c:forEach>
+                </ul>
+            </div>
+            <div class="scope-box">
+                <h3>Attributs Request (portée requête)</h3>
+                <ul>
+                    <c:forEach var="entry" items="${requestScope.pipelineTrace.requestAttributes}">
+                        <li><code>${entry.key}</code> = ${entry.value}</li>
+                    </c:forEach>
+                </ul>
+            </div>
+            <div class="scope-box">
+                <h3>Attributs Session (<code>HttpSession</code>)</h3>
+                <ul>
+                    <c:forEach var="entry" items="${requestScope.pipelineTrace.sessionAttributes}">
+                        <li><code>${entry.key}</code> = ${entry.value}</li>
+                    </c:forEach>
+                </ul>
+            </div>
+            <div class="scope-box">
+                <h3><code>ServletConfig</code> (init-params locaux)</h3>
+                <ul>
+                    <c:forEach var="entry" items="${requestScope.pipelineTrace.servletConfigParams}">
+                        <li><code>${entry.key}</code> = ${entry.value}</li>
+                    </c:forEach>
+                </ul>
+            </div>
+        </div>
+    </c:if>
+</section>
