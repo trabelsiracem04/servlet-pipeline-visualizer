@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeMap;
 
 /**
  * Trace complète d'une requête HTTP dans le pipeline (et du 1er saut lors d'un Redirect 302).
@@ -13,7 +12,6 @@ import java.util.TreeMap;
 public class PipelineTrace implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    private String traceId;
     private String scenarioLabel;
     private String httpMethod;
     private String requestUri;
@@ -22,37 +20,22 @@ public class PipelineTrace implements Serializable {
     private String servletClassName;
     private String servletIdentityHash;
     private String sessionId;
-    private long startNanos;
-    private long durationMs;
     private String sqlOperation;
 
     private final Map<String, String> rawParameters = new LinkedHashMap<>();
     private final Map<String, String> servletConfigParams = new LinkedHashMap<>();
     private final Map<String, String> requestAttributes = new LinkedHashMap<>();
     private final Map<String, String> sessionAttributes = new LinkedHashMap<>();
-    private final Map<Integer, PipelineStep> orderedSteps = new TreeMap<>();
+    private final List<PipelineStep> steps = new ArrayList<>();
 
-    // Référence vers la requête initiale (POST) lorsque la trace courante résulte d'un Redirect (GET)
-    private PipelineTrace previousHop;
+    private PipelineTrace previousTrace;
 
-    public void putStep(PipelineStep step) {
-        this.orderedSteps.put(step.getStepNumber(), step);
-    }
-
-    public PipelineStep getStep(int stepNumber) {
-        return this.orderedSteps.get(stepNumber);
+    public void addStep(PipelineStep step) {
+        this.steps.add(step);
     }
 
     public List<PipelineStep> getSteps() {
-        return new ArrayList<>(this.orderedSteps.values());
-    }
-
-    public String getTraceId() {
-        return traceId;
-    }
-
-    public void setTraceId(String traceId) {
-        this.traceId = traceId;
+        return steps;
     }
 
     public String getScenarioLabel() {
@@ -119,22 +102,6 @@ public class PipelineTrace implements Serializable {
         this.sessionId = sessionId;
     }
 
-    public long getStartNanos() {
-        return startNanos;
-    }
-
-    public void setStartNanos(long startNanos) {
-        this.startNanos = startNanos;
-    }
-
-    public long getDurationMs() {
-        return durationMs;
-    }
-
-    public void setDurationMs(long durationMs) {
-        this.durationMs = durationMs;
-    }
-
     public String getSqlOperation() {
         return sqlOperation;
     }
@@ -159,11 +126,11 @@ public class PipelineTrace implements Serializable {
         return sessionAttributes;
     }
 
-    public PipelineTrace getPreviousHop() {
-        return previousHop;
+    public PipelineTrace getPreviousTrace() {
+        return previousTrace;
     }
 
-    public void setPreviousHop(PipelineTrace previousHop) {
-        this.previousHop = previousHop;
+    public void setPreviousTrace(PipelineTrace previousTrace) {
+        this.previousTrace = previousTrace;
     }
 }

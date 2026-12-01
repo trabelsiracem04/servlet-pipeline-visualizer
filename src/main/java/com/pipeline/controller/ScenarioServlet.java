@@ -1,6 +1,7 @@
 package com.pipeline.controller;
 
-import com.pipeline.util.PipelineTracker;
+import com.pipeline.model.PipelineTrace;
+import com.pipeline.util.PipelineHelper;
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebInitParam;
@@ -12,7 +13,7 @@ import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 
 /**
- * Contrôleur du Volet A : scénarios comparatifs GET, POST, Forward et Redirect + Session.
+ * Contrôleur du Volet A : démontre GET, POST, Forward et Redirect + Session.
  */
 @WebServlet(
         name = "ScenarioServlet",
@@ -35,16 +36,22 @@ public class ScenarioServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        String action = request.getParameter("action");
         String student = resolveStudent(request);
-        PipelineTracker.recordServletDispatch(request, this, "Volet A — Scénario GET (" + action + ")");
+        request.setAttribute("demoResult",
+                "Scénario GET : paramètre student='" + student + "' visible directement dans l'URL.");
+        DashboardServlet.loadCertifications(request, getServletContext());
 
-        request.setAttribute("demoResult", "Requête GET exécutée pour " + student + " (paramètre visible dans l'URL)");
-        PipelineTracker.recordControllerState(request, "Paramètre GET extrait et attribut Request ajouté");
-        PipelineTracker.recordDaoSkipped(request, "Scénario Volet A (GET) : aucun accès BDD requis");
-        DashboardSupport.populateDashboardData(request, getServletContext(), false);
+        PipelineHelper.recordTrace(
+                request,
+                this,
+                "Volet A — Requête GET",
+                "FORWARD",
+                "Paramètre GET extrait de l'URL et attribut Request ajouté",
+                "Aucune requête SQL (démonstration HTTP GET)",
+                "Forward vers dashboard.jsp (URL conservée avec ?action=get&student=...)"
+        );
 
-        PipelineTracker.finishWithForward(request, response, "/WEB-INF/views/dashboard.jsp");
+        request.getRequestDispatcher("/WEB-INF/views/dashboard.jsp").forward(request, response);
     }
 
     @Override
@@ -52,27 +59,55 @@ public class ScenarioServlet extends HttpServlet {
             throws ServletException, IOException {
         String action = request.getParameter("action");
         String student = resolveStudent(request);
-        PipelineTracker.recordServletDispatch(request, this, "Volet A — Scénario POST (" + action + ")");
 
         if ("redirect".equals(action)) {
-            request.setAttribute("tempRequestNote", "Attribut temporaire (perdu au 302)");
+            // Attribut temporaire (sera détruit après le 302)
+            request.setAttribute("tempRequestNote", "Attribut Request temporaire (détruit après Redirect 302)");
+
+            // Attribut persistant (conservé dans HttpSession grâce au cookie JSESSIONID)
             HttpSession session = request.getSession(true);
             session.setAttribute("sessionStudent", student);
+            session.setAttribute("lastSessionDemo", "Redirect + Session pour " + student);
 
-            PipelineTracker.recordControllerState(request, "Attribut Request temporaire + Session persistante créés");
-            PipelineTracker.recordDaoSkipped(request, "Scénario Redirect : aucune requête SQL exécutée");
-            PipelineTracker.finishWithRedirect(request, response, request.getContextPath() + "/app?from=redirect");
+            PipelineTrace trace = PipelineHelper.recordTrace(
+                    request,
+                    this,
+                    "Volet A — Redirect + Session (Requête #1 POST)",
+                    "REDIRECT",
+                    "Attribut Request temporaire + attribut HttpSession enregistrés",
+                    "Aucune requête SQL (démonstration Redirect + Session)",
+                    "sendRedirect(302) vers /app?from=redirect — déclenche une 2e requête GET"
+            );
+            session.setAttribute(PipelineHelper.REDIRECT_TRACE_ATTR, trace);
+
+            response.sendRedirect(request.getContextPath() + "/app?from=redirect");
             return;
         }
 
-        // Scénarios "post" et "forward"
-        request.setAttribute("demoResult", "Scénario POST/" + action + " exécuté pour " + student + " (1 requête HTTP)");
-        request.setAttribute("forwardedNote", "Attribut conservé côté serveur via RequestDispatcher.forward()");
-        PipelineTracker.recordControllerState(request, "Données POST encapsulées + attributs Forward préparés");
-        PipelineTracker.recordDaoSkipped(request, "Scénario Volet A (" + action + ") : aucun accès BDD requis");
-        DashboardSupport.populateDashboardData(request, getServletContext(), false);
+        // Scénarios "post" ou "forward"
+        if ("forward".equals(action)) {
+            request.setAttribute("demoResult",
+                    "Scénario Forward : délégation serveur en 1 seule requête HTTP (URL inchangée : /scenarios).");
+            request.setAttribute("forwardedNote",
+                    "Cet attribut Request a survécu au transfert interne RequestDispatcher.forward().");
+        } else {
+            request.setAttribute("demoResult",
+                    "Scénario POST : donnée student='" + student + "' envoyée dans le corps HTTP (absente de l'URL).");
+        }
 
-        PipelineTracker.finishWithForward(request, response, "/WEB-INF/views/dashboard.jsp");
+        DashboardServlet.loadCertifications(request, getServletContext());
+
+        PipelineHelper.recordTrace(
+                request,
+                this,
+                "Volet A — Scénario " + ("forward".equals(action) ? "Forward" : "POST"),
+                "FORWARD",
+                "Données POST lues et attributs Request ajoutés pour la vue JSP",
+                "Aucune requête SQL (démonstration HTTP POST / Forward)",
+                "RequestDispatcher.forward() vers dashboard.jsp (1 requête HTTP)"
+        );
+
+        request.getRequestDispatcher("/WEB-INF/views/dashboard.jsp").forward(request, response);
     }
 
     private String resolveStudent(HttpServletRequest request) {
