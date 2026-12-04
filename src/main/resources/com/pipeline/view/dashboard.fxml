@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.pipeline.controller.DashboardController" styleClass="root-pane">
+    <top>
+        <VBox spacing="4" styleClass="header">
+            <Label text="Visualiseur pédagogique JavaFX" styleClass="title" />
+            <Label text="Démonstrations locales • Gestion des certifications • Architecture MVC" styleClass="subtitle" />
+        </VBox>
+    </top>
+    <center>
+        <SplitPane dividerPositions="0.57">
+            <VBox spacing="12" styleClass="content-column">
+                <Label text="Scénarios de démonstration" styleClass="section-title" />
+                <FlowPane hgap="8" vgap="8">
+                    <Button text="1. GET" onAction="#demoGet" />
+                    <Button text="2. POST" onAction="#demoPost" />
+                    <Button text="3. Forward" onAction="#demoForward" />
+                    <Button text="4. Redirect + Session" onAction="#demoRedirect" />
+                </FlowPane>
+                <Label text="Certifications" styleClass="section-title" />
+                <TableView fx:id="certificationTable" VBox.vgrow="ALWAYS" prefHeight="270">
+                    <columns>
+                        <TableColumn fx:id="idColumn" text="ID" prefWidth="45" />
+                        <TableColumn fx:id="studentColumn" text="Étudiant" prefWidth="115" />
+                        <TableColumn fx:id="titleColumn" text="Certification" prefWidth="150" />
+                        <TableColumn fx:id="issuerColumn" text="Organisme" prefWidth="95" />
+                        <TableColumn fx:id="dateColumn" text="Date" prefWidth="100" />
+                        <TableColumn fx:id="codeColumn" text="Code" prefWidth="100" />
+                    </columns>
+                </TableView>
+                <Label text="Formulaire (sélectionnez une ligne pour la modifier)" styleClass="section-title" />
+                <GridPane hgap="8" vgap="8">
+                    <Label text="Étudiant" GridPane.rowIndex="0" GridPane.columnIndex="0" />
+                    <TextField fx:id="studentField" promptText="Nom de l'étudiant" GridPane.rowIndex="0" GridPane.columnIndex="1" />
+                    <Label text="Titre" GridPane.rowIndex="1" GridPane.columnIndex="0" />
+                    <TextField fx:id="titleField" promptText="Titre" GridPane.rowIndex="1" GridPane.columnIndex="1" />
+                    <Label text="Organisme" GridPane.rowIndex="2" GridPane.columnIndex="0" />
+                    <TextField fx:id="issuerField" promptText="Organisme" GridPane.rowIndex="2" GridPane.columnIndex="1" />
+                    <Label text="Date" GridPane.rowIndex="3" GridPane.columnIndex="0" />
+                    <DatePicker fx:id="dateField" promptText="Date d'obtention" GridPane.rowIndex="3" GridPane.columnIndex="1" />
+                    <Label text="Code" GridPane.rowIndex="4" GridPane.columnIndex="0" />
+                    <TextField fx:id="codeField" promptText="Code justificatif" GridPane.rowIndex="4" GridPane.columnIndex="1" />
+                    <columnConstraints><ColumnConstraints minWidth="85" /><ColumnConstraints hgrow="ALWAYS" /></columnConstraints>
+                </GridPane>
+                <HBox spacing="8">
+                    <Button text="Enregistrer" onAction="#saveCertification" styleClass="primary-button" />
+                    <Button text="Effacer" onAction="#clearForm" />
+                    <Button text="Supprimer la sélection" onAction="#deleteCertification" styleClass="danger-button" />
+                    <Button text="Actualiser" onAction="#reload" />
+                </HBox>
+                <Label fx:id="statusLabel" text="Prêt" wrapText="true" styleClass="status" />
+            </VBox>
+            <VBox spacing="10" styleClass="content-column">
+                <Label text="Inspecteur pédagogique" styleClass="section-title" />
+                <Label text="Les scénarios illustrent des concepts. Cette application JavaFX ne lance pas de serveur Web." wrapText="true" />
+                <TextArea fx:id="inspector" editable="false" wrapText="true" VBox.vgrow="ALWAYS" />
+            </VBox>
+        </SplitPane>
+    </center>
+    <padding><Insets top="14" right="14" bottom="14" left="14" /></padding>
+</BorderPane>

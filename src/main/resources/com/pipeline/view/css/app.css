@@ -1,0 +1,10 @@
+.root-pane { -fx-font-family: "System"; -fx-background-color: #eef3f8; }
+.header { -fx-padding: 18 22 18 22; -fx-background-color: #123e56; }
+.title { -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: white; }
+.subtitle { -fx-text-fill: #d5e7f1; }
+.content-column { -fx-padding: 14; -fx-background-color: white; }
+.section-title { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #123e56; }
+.status { -fx-text-fill: #244b60; -fx-padding: 6 0 0 0; }
+.primary-button { -fx-background-color: #176b87; -fx-text-fill: white; }
+.danger-button { -fx-background-color: #a93232; -fx-text-fill: white; }
+button { -fx-cursor: hand; }
